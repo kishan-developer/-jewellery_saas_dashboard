@@ -307,19 +307,51 @@ function ProductEditorForm({
       .map((t) => t.trim())
       .filter(Boolean);
 
+    const metalLabel = form.metal.trim() || "24K Yellow Gold";
+    const lowerMetal = metalLabel.toLowerCase();
+    const derivedMetalType = lowerMetal.includes("diamond")
+      ? "diamond"
+      : lowerMetal.includes("silver")
+        ? "silver"
+        : lowerMetal.includes("platinum")
+          ? "platinum"
+          : lowerMetal.includes("gemstone") || lowerMetal.includes("emerald") || lowerMetal.includes("ruby")
+            ? "gemstone"
+            : "gold";
+    const derivedPurity =
+      derivedMetalType === "silver"
+        ? lowerMetal.includes("999")
+          ? "999 Fine Silver"
+          : "925 Sterling"
+        : derivedMetalType === "platinum"
+          ? "950 Platinum"
+          : (`${derivedCarat}K` as "24K" | "22K" | "18K" | "14K");
+
     const id = existing?.id ?? `p-${String(nextIndex).padStart(3, "0")}`;
     const payload: ManagedProduct = {
       id,
       slug: form.slug.trim() || toSlug(trimmedName) || id,
       name: trimmedName,
       category: form.category,
-      metal: form.metal.trim() || "24K Yellow Gold",
+      vendorId: existing?.vendorId ?? "v-dhammawat",
+      metal: metalLabel,
+      metalType: existing?.metalType ?? derivedMetalType,
+      purity: existing?.purity ?? derivedPurity,
       carat: derivedCarat as 24 | 22 | 18 | 14,
       weightGrams: netWt,
       price: sellingPrice,
       compareAtPrice: mrpPrice > sellingPrice ? mrpPrice : undefined,
       image: cleanImages[0],
       images: cleanImages,
+      certification: existing?.certification ?? (form.bisHallmarked ? "BIS Hallmarked 916" : "Store Certified"),
+      occasions: existing?.occasions ?? ["daily-wear"],
+      collections: existing?.collections ?? ["daily-wear"],
+      availability:
+        form.status === "Out of Stock"
+          ? "out-of-stock"
+          : existing?.availability ?? "in-stock",
+      deliveryDays: existing?.deliveryDays ?? "3–5 business days",
+      returnPolicy: existing?.returnPolicy ?? "15-day hassle-free return & exchange",
       description: form.description.trim() || "Handcrafted BIS hallmarked jewellery by Dhammawat Jewellers.",
       details: cleanDetails.length ? cleanDetails : ["BIS hallmarked"],
       rating: existing?.rating ?? 5.0,

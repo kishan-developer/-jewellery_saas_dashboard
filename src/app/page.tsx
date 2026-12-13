@@ -3,9 +3,10 @@ import { AreaChart, BarList, DonutChart } from "@/components/charts";
 import { OrdersTable } from "@/components/OrdersTable";
 import { Badge, Card, PageHeader, StatCard } from "@/components/ui";
 import { categorySales, funnel, monthly, orders, periodLabel, productSales, totals, trafficSources } from "@/lib/analytics";
-import { initialUsers, notificationsData, stockRecords } from "@/lib/dashboardData";
+import { digitalBullionStats, initialSellerKycApplications, initialUsers, notificationsData, stockRecords } from "@/lib/dashboardData";
 import { formatCompact, formatNumber, formatPercent, formatPrice } from "@/lib/format";
 import goldRates from "@store/data/gold-rates.json";
+import { vendors } from "@store/lib/vendors";
 
 export default function Overview() {
   const lowStockCount = stockRecords.filter((item) => item.quantity <= item.reorderLevel).length;
@@ -15,19 +16,25 @@ export default function Overview() {
   return (
     <>
       <PageHeader
-        title="Overview"
-        subtitle={`Dhammawat Jewellers · Lucknow operations & storefront · ${periodLabel}`}
+        title="Marketplace Overview"
+        subtitle={`Multi-Vendor Jewellery Marketplace · ${vendors.length} Verified Partner Jewellers · ${periodLabel}`}
         actions={
           <div className="flex flex-wrap gap-2">
             <Link
+              href="/seller-kyc-applications"
+              className="rounded-[10px] border border-line bg-white px-3.5 py-2 text-xs font-semibold text-ink transition-colors hover:border-primary hover:text-primary-dark"
+            >
+              Seller KYC ({initialSellerKycApplications.filter((a) => a.status === "Pending KYC").length})
+            </Link>
+            <Link
               href="/products/new"
-              className="rounded-xl bg-primary px-3.5 py-2 text-xs font-semibold text-white transition-colors hover:bg-primary-dark"
+              className="rounded-[10px] bg-primary px-3.5 py-2 text-xs font-semibold text-white transition-colors hover:bg-primary-dark"
             >
               + Add Product
             </Link>
             <Link
               href="/all-users"
-              className="rounded-xl border border-line bg-white px-3.5 py-2 text-xs font-semibold text-ink transition-colors hover:border-primary hover:text-primary-dark"
+              className="rounded-[10px] border border-line bg-white px-3.5 py-2 text-xs font-semibold text-ink transition-colors hover:border-primary hover:text-primary-dark"
             >
               Manage Users
             </Link>
@@ -39,16 +46,25 @@ export default function Overview() {
         <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 sm:gap-x-5">
           <span className="inline-flex items-center gap-2 font-semibold tracking-wider text-gold-light uppercase">
             <span className="h-2 w-2 rounded-full bg-gold-light" />
-            {goldRates.city} Gold Board
+            {goldRates.city} Live Bullion Board
           </span>
           <span>
-            24K: <strong className="text-white">{formatPrice(goldRates.gold24kPer10g)}</strong>/10g
+            24K: <strong className="text-white">{formatPrice(goldRates.gold24kPer10g)}</strong>
           </span>
           <span>
-            18K: <strong className="text-white">{formatPrice(goldRates.gold18kPer10g)}</strong>/10g
+            22K: <strong className="text-white">{formatPrice(goldRates.gold22kPer10g)}</strong>
           </span>
           <span>
-            14K: <strong className="text-white">{formatPrice(goldRates.gold14kPer10g)}</strong>/10g
+            18K: <strong className="text-white">{formatPrice(goldRates.gold18kPer10g)}</strong>
+          </span>
+          <span>
+            14K: <strong className="text-white">{formatPrice(goldRates.gold14kPer10g)}</strong>
+          </span>
+          <span>
+            Silver 999: <strong className="text-white">{formatPrice(goldRates.silver999Per10g)}/10g</strong>
+          </span>
+          <span>
+            Platinum: <strong className="text-white">{formatPrice(goldRates.platinum950Per10g)}/10g</strong>
           </span>
         </div>
         <Link href="/gold-rate-settings" className="w-fit font-medium text-gold-light underline underline-offset-4 hover:text-white">
@@ -74,12 +90,19 @@ export default function Overview() {
       </div>
 
       <div className="mt-4 grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4">
-        <Link href="/all-users" className="card flex flex-col justify-between gap-2 transition-colors hover:border-primary sm:flex-row sm:items-center">
+        <Link href="/partner-jewellers" className="card flex flex-col justify-between gap-2 transition-colors hover:border-primary sm:flex-row sm:items-center">
           <div className="min-w-0">
-            <p className="truncate text-[11px] text-muted uppercase sm:text-xs">Admins &amp; Managers</p>
-            <p className="mt-1 text-lg font-semibold sm:text-xl">{activeStaff} active</p>
+            <p className="truncate text-[11px] text-muted uppercase sm:text-xs">Partner Jewellers</p>
+            <p className="mt-1 text-lg font-semibold sm:text-xl">{vendors.length} verified</p>
           </div>
-          <Badge tone="gold">Users</Badge>
+          <Badge tone="gold">Sellers</Badge>
+        </Link>
+        <Link href="/digital-gold-vault" className="card flex flex-col justify-between gap-2 transition-colors hover:border-primary sm:flex-row sm:items-center">
+          <div className="min-w-0">
+            <p className="truncate text-[11px] text-muted uppercase sm:text-xs">Digital Gold Vault</p>
+            <p className="mt-1 text-lg font-semibold sm:text-xl">{digitalBullionStats.gold24kVaultGrams.toFixed(0)}g · 24K</p>
+          </div>
+          <Badge tone="green">Bullion</Badge>
         </Link>
         <Link href="/low-stock-alerts" className="card flex flex-col justify-between gap-2 transition-colors hover:border-primary sm:flex-row sm:items-center">
           <div className="min-w-0">
@@ -90,17 +113,10 @@ export default function Overview() {
         </Link>
         <Link href="/notifications" className="card flex flex-col justify-between gap-2 transition-colors hover:border-primary sm:flex-row sm:items-center">
           <div className="min-w-0">
-            <p className="truncate text-[11px] text-muted uppercase sm:text-xs">Unread Alerts</p>
-            <p className="mt-1 text-lg font-semibold sm:text-xl">{unreadAlerts} alerts</p>
+            <p className="truncate text-[11px] text-muted uppercase sm:text-xs">Team &amp; Alerts</p>
+            <p className="mt-1 text-lg font-semibold sm:text-xl">{activeStaff} staff · {unreadAlerts} alerts</p>
           </div>
           <Badge tone="red">Inbox</Badge>
-        </Link>
-        <Link href="/business-analytics" className="card flex flex-col justify-between gap-2 transition-colors hover:border-primary sm:flex-row sm:items-center">
-          <div className="min-w-0">
-            <p className="truncate text-[11px] text-muted uppercase sm:text-xs">Branches Open</p>
-            <p className="mt-1 text-lg font-semibold sm:text-xl">3 Lucknow</p>
-          </div>
-          <Badge tone="green">Live</Badge>
         </Link>
       </div>
 

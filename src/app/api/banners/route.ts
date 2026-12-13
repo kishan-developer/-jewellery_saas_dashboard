@@ -14,7 +14,7 @@ export type BannerSlide = {
   active: boolean;
 };
 
-const FRONTEND_DIR = path.resolve(process.cwd(), "..", "FrontEnd");
+const FRONTEND_DIR = path.resolve(process.cwd(), "..", "Jewellery_FrontEnd");
 const BANNERS_FILE = path.join(FRONTEND_DIR, "src", "data", "banners.json");
 const FRONTEND_BANNERS_DIR = path.join(FRONTEND_DIR, "public", "Banners");
 

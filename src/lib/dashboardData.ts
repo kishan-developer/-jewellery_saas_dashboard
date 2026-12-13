@@ -1,6 +1,6 @@
 import { products } from "@store/lib/products";
 
-export type UserRoleKey = "admin" | "manager" | "customer";
+export type UserRoleKey = "admin" | "seller" | "manager" | "customer";
 
 export type UserStatus = "Active" | "Invited" | "Suspended";
 
@@ -50,8 +50,9 @@ export const branchesData = [
 ];
 
 export const roleLabels: Record<UserRoleKey, string> = {
-  admin: "Admin",
-  manager: "Manager",
+  admin: "Super Admin",
+  seller: "Partner Seller",
+  manager: "Operations Manager",
   customer: "Customer",
 };
 
@@ -97,6 +98,13 @@ export const backendPermissions = [
   "notifications.read",
   "settings.manage",
   "audit.read",
+  "sellers.read",
+  "sellers.approve",
+  "settlements.manage",
+  "digital-gold.manage",
+  "offers.manage",
+  "appointments.manage",
+  "guides.manage",
 ] as const;
 
 export type PermissionKey = (typeof backendPermissions)[number];
@@ -141,13 +149,6 @@ export const initialRoleDefinitions: RoleDefinition[] = [
       "warehouses.read",
       ...inventoryPerms,
     ],
-  },
-  {
-    id: "customer",
-    label: "Customer",
-    description: "Online storefront orders, invoices, wishlist, and gold saving schemes.",
-    isSystem: true,
-    permissions: [],
   },
 ];
 
@@ -250,6 +251,39 @@ export const initialUsers: ManagedUser[] = [
     status: "Suspended",
     joinedAt: "2024-04-12",
     lastActive: "12 days ago",
+  },
+  {
+    id: "USR-110",
+    name: "Siddharth Jain (Aurelia Diamonds)",
+    email: "partner@aureliadiamonds.in",
+    phone: "+91 98200 44110",
+    role: "seller",
+    branch: "Mumbai · Bandra West",
+    status: "Active",
+    joinedAt: "2025-02-14",
+    lastActive: "9 mins ago",
+  },
+  {
+    id: "USR-111",
+    name: "Mahendra Zaveri (Zaveri Heritage)",
+    email: "partner@zaveriheritage.in",
+    phone: "+91 98290 55210",
+    role: "seller",
+    branch: "Jaipur · Johari Bazaar",
+    status: "Active",
+    joinedAt: "2025-03-08",
+    lastActive: "25 mins ago",
+  },
+  {
+    id: "USR-112",
+    name: "Vivek Kashiwala (Kashi Silver)",
+    email: "partner@kashisilver.in",
+    phone: "+91 98380 77810",
+    role: "seller",
+    branch: "Varanasi · Godowlia",
+    status: "Active",
+    joinedAt: "2025-05-19",
+    lastActive: "1 hr ago",
   },
 ];
 
@@ -395,5 +429,284 @@ export const goldSchemeData = {
     { month: "Oct 2026", date: "2026-10-10", amount: 10000, rate22k: 115200, grams: 0.87, status: "Paid" as const },
     { month: "Nov 2026", date: "2026-11-10", amount: 10000, rate22k: 116050, grams: 0.86, status: "Paid" as const },
     { month: "Dec 2026", date: "2026-12-10", amount: 10000, rate22k: 116050, grams: 0, status: "Upcoming" as const },
+  ],
+};
+
+// ── Multi-Vendor Marketplace Datasets (Synced with Jewellery_FrontEnd) ──────
+
+export type SellerKycApplication = {
+  id: string;
+  storeName: string;
+  ownerName: string;
+  city: string;
+  state: string;
+  gstin: string;
+  bisLicense: string;
+  pan: string;
+  bankIfsc: string;
+  metals: string[];
+  catalogueSize: string;
+  digitalGoldOptIn: boolean;
+  submittedAt: string;
+  status: "Pending KYC" | "Approved" | "Docs Requested" | "Rejected";
+};
+
+export const initialSellerKycApplications: SellerKycApplication[] = [
+  {
+    id: "VND-40912",
+    storeName: "Ratna Heritage Jewellers",
+    ownerName: "Devendra Agarwal",
+    city: "Ahmedabad",
+    state: "Gujarat",
+    gstin: "24AABCR8821K1Z4",
+    bisLicense: "HM/C-7410922",
+    pan: "AABCR8821K",
+    bankIfsc: "HDFC0000412",
+    metals: ["22K Gold", "Diamonds", "Gemstones"],
+    catalogueSize: "250 – 1,000 designs",
+    digitalGoldOptIn: true,
+    submittedAt: "2026-12-03",
+    status: "Pending KYC",
+  },
+  {
+    id: "VND-40887",
+    storeName: "Surya Bullion & Ornaments",
+    ownerName: "Pranav Kulkarni",
+    city: "Pune",
+    state: "Maharashtra",
+    gstin: "27AADCS1920P1Z9",
+    bisLicense: "HM/C-6290184",
+    pan: "AADCS1920P",
+    bankIfsc: "ICIC0000881",
+    metals: ["24K Coins", "22K Gold", "999 Silver"],
+    catalogueSize: "50 – 250 designs",
+    digitalGoldOptIn: true,
+    submittedAt: "2026-12-01",
+    status: "Pending KYC",
+  },
+  {
+    id: "VND-40840",
+    storeName: "Malabar Royal Craft",
+    ownerName: "Raghav Nair",
+    city: "Kochi",
+    state: "Kerala",
+    gstin: "32AAECM9011Q1Z2",
+    bisLicense: "HM/C-5182209",
+    pan: "AAECM9011Q",
+    bankIfsc: "SBIN0004412",
+    metals: ["22K Temple Gold", "Bridal Sets"],
+    catalogueSize: "250 – 1,000 designs",
+    digitalGoldOptIn: false,
+    submittedAt: "2026-11-29",
+    status: "Docs Requested",
+  },
+  {
+    id: "VND-40795",
+    storeName: "Aurelia Fine Diamonds",
+    ownerName: "Siddharth Jain",
+    city: "Mumbai",
+    state: "Maharashtra",
+    gstin: "27AABCA4412M1Z7",
+    bisLicense: "IGI-MUM-8820",
+    pan: "AABCA4412M",
+    bankIfsc: "HDFC0000060",
+    metals: ["Diamonds", "950 Platinum", "Gemstones"],
+    catalogueSize: "250 – 1,000 designs",
+    digitalGoldOptIn: true,
+    submittedAt: "2026-11-18",
+    status: "Approved",
+  },
+];
+
+export type CommissionRule = {
+  id: string;
+  category: string;
+  ratePercent: number;
+  insuredPickupFee: number;
+  settlementCycle: string;
+};
+
+export const initialCommissionRules: CommissionRule[] = [
+  { id: "COM-1", category: "Plain 22K / 18K Gold Jewellery", ratePercent: 2.5, insuredPickupFee: 350, settlementCycle: "T+2 Working Days" },
+  { id: "COM-2", category: "24K Gold & 999 Silver Coins / Bars", ratePercent: 1.5, insuredPickupFee: 250, settlementCycle: "T+1 Working Day" },
+  { id: "COM-3", category: "Diamond, Solitaire & Gemstones", ratePercent: 5.0, insuredPickupFee: 450, settlementCycle: "T+2 Working Days" },
+  { id: "COM-4", category: "950 Platinum Jewellery", ratePercent: 4.0, insuredPickupFee: 350, settlementCycle: "T+2 Working Days" },
+  { id: "COM-5", category: "925 Sterling Silver & Artifacts", ratePercent: 6.0, insuredPickupFee: 180, settlementCycle: "T+2 Working Days" },
+  { id: "COM-6", category: "Digital 24K Gold / Silver Redemptions", ratePercent: 2.0, insuredPickupFee: 300, settlementCycle: "T+1 Working Day" },
+];
+
+export type VendorSettlement = {
+  id: string;
+  subOrderId: string;
+  vendorId: string;
+  vendorName: string;
+  grossAmount: number;
+  commissionRate: number;
+  commissionFee: number;
+  gstOnFee: number;
+  netPayout: number;
+  utr: string;
+  status: "Settled" | "Scheduled T+2" | "On Hold";
+  date: string;
+};
+
+export const initialVendorSettlements: VendorSettlement[] = [
+  {
+    id: "STL-901",
+    subOrderId: "SUB-DHA-8412A",
+    vendorId: "v-dhammawat",
+    vendorName: "Dhammawat Jewellers",
+    grossAmount: 68500,
+    commissionRate: 2.5,
+    commissionFee: 1713,
+    gstOnFee: 308,
+    netPayout: 66479,
+    utr: "HDFC26334890122",
+    status: "Settled",
+    date: "2026-12-02",
+  },
+  {
+    id: "STL-902",
+    subOrderId: "SUB-AUR-8421A",
+    vendorId: "v-aurelia",
+    vendorName: "Aurelia Fine Diamonds",
+    grossAmount: 168500,
+    commissionRate: 5.0,
+    commissionFee: 8425,
+    gstOnFee: 1517,
+    netPayout: 158558,
+    utr: "ICIC26335012988",
+    status: "Settled",
+    date: "2026-12-03",
+  },
+  {
+    id: "STL-903",
+    subOrderId: "SUB-ZAV-8430B",
+    vendorId: "v-zaveri",
+    vendorName: "Zaveri Heritage Gold",
+    grossAmount: 186000,
+    commissionRate: 2.5,
+    commissionFee: 4650,
+    gstOnFee: 837,
+    netPayout: 180513,
+    utr: "PENDING-T2",
+    status: "Scheduled T+2",
+    date: "2026-12-04",
+  },
+  {
+    id: "STL-904",
+    subOrderId: "SUB-KAS-8432A",
+    vendorId: "v-kashi",
+    vendorName: "Kashi Silver House",
+    grossAmount: 11740,
+    commissionRate: 6.0,
+    commissionFee: 704,
+    gstOnFee: 127,
+    netPayout: 10909,
+    utr: "PENDING-T2",
+    status: "Scheduled T+2",
+    date: "2026-12-04",
+  },
+];
+
+export type RedemptionRequestRow = {
+  id: string;
+  customer: string;
+  asset: "24K Gold" | "999 Silver";
+  grams: number;
+  valueInr: number;
+  vendor: string;
+  item: string;
+  status: "Pending Approval" | "Ready to Fulfil" | "Fulfilled";
+};
+
+export const digitalBullionStats: {
+  gold24kVaultGrams: number;
+  silver999VaultGrams: number;
+  activeSipSubscribers: number;
+  monthlySipVolumeInr: number;
+  redemptionRequests: RedemptionRequestRow[];
+} = {
+  gold24kVaultGrams: 1482.65,
+  silver999VaultGrams: 28450.0,
+  activeSipSubscribers: 1284,
+  monthlySipVolumeInr: 4285000,
+  redemptionRequests: [
+    { id: "RED-501", customer: "Aarohi Mishra", asset: "24K Gold", grams: 4.4, valueInr: 57442, vendor: "Dhammawat Jewellers", item: "Celeste 22K Coin Pendant", status: "Ready to Fulfil" },
+    { id: "RED-502", customer: "Rohan Verma", asset: "24K Gold", grams: 5.0, valueInr: 65275, vendor: "Dhammawat Jewellers", item: "24K (999) Gold Coin 5g", status: "Fulfilled" },
+    { id: "RED-503", customer: "Priya Deshmukh", asset: "999 Silver", grams: 52.0, valueInr: 5304, vendor: "Kashi Silver House", item: "925 Silver Royal Pooja Diya", status: "Pending Approval" },
+  ],
+};
+
+export type AppointmentRow = {
+  id: string;
+  customer: string;
+  phone: string;
+  vendor: string;
+  city: string;
+  mode: "In-Store Visit" | "Video Consultation";
+  date: string;
+  slot: string;
+  interest: string;
+  status: "Pending" | "Confirmed" | "Completed";
+};
+
+export const initialAppointmentsData: AppointmentRow[] = [
+  { id: "APT-301", customer: "Ananya Sharma", phone: "+91 98390 44120", vendor: "Dhammawat Jewellers", city: "Lucknow", mode: "In-Store Visit", date: "2026-12-06", slot: "11:30 AM – 12:30 PM", interest: "22K Bridal Necklace Set", status: "Confirmed" },
+  { id: "APT-302", customer: "Kabir Mehta", phone: "+91 98201 77410", vendor: "Aurelia Fine Diamonds", city: "Mumbai", mode: "Video Consultation", date: "2026-12-06", slot: "04:30 PM – 05:30 PM", interest: "1.50ct GIA Solitaire Studs", status: "Confirmed" },
+  { id: "APT-303", customer: "Meenakshi Iyer", phone: "+91 98450 22918", vendor: "Platina Atelier", city: "Bengaluru", mode: "Video Consultation", date: "2026-12-07", slot: "02:00 PM – 03:00 PM", interest: "950 Platinum Couple Rings", status: "Pending" },
+  { id: "APT-304", customer: "Ritu Singhania", phone: "+91 98290 61820", vendor: "Zaveri Heritage Gold", city: "Jaipur", mode: "In-Store Visit", date: "2026-12-08", slot: "06:30 PM – 07:30 PM", interest: "Rajwadi 22K Bridal Set", status: "Completed" },
+];
+
+export type CustomBriefRow = {
+  id: string;
+  customer: string;
+  category: string;
+  metal: string;
+  budget: string;
+  assignedVendor: string;
+  occasion: string;
+  notes: string;
+  status: "Under Review" | "Quote Ready" | "In Production";
+};
+
+export const initialCustomBriefsData: CustomBriefRow[] = [
+  { id: "CST-601", customer: "Nandini Rao", category: "Bridal Necklace / Set", metal: "22K Gold + Emerald", budget: "₹3,00,000+", assignedVendor: "Zaveri Heritage Gold", occasion: "Wedding", notes: "Custom peacock motif choker ~26g with Zambian emerald drops", status: "Quote Ready" },
+  { id: "CST-602", customer: "Arjun Malhotra", category: "Engraved Couple Bands", metal: "950 Platinum + Diamond", budget: "₹50,000 – ₹1,00,000", assignedVendor: "Platina Atelier", occasion: "Engagement", notes: "Inner date engraving 14.02.2027, His 22 / Hers 12", status: "Under Review" },
+  { id: "CST-603", customer: "Shreya Tiwari", category: "Mangalsutra", metal: "18K Gold + VVS1 Diamonds", budget: "₹50,000 – ₹1,00,000", assignedVendor: "Dhammawat Jewellers", occasion: "Wedding", notes: "Minimalist 16 inch daily wear diamond mangalsutra", status: "In Production" },
+];
+
+export type ReviewModerationRow = {
+  id: string;
+  product: string;
+  vendor: string;
+  customer: string;
+  rating: number;
+  comment: string;
+  status: "Published" | "Pending Moderation";
+};
+
+export type SupportTicketRow = {
+  id: string;
+  customer: string;
+  category: string;
+  subject: string;
+  priority: "High" | "Medium" | "Low";
+  status: "Open" | "In Progress" | "Resolved";
+};
+
+export const initialReviewsSupportData: {
+  reviews: ReviewModerationRow[];
+  tickets: SupportTicketRow[];
+} = {
+  reviews: [
+    { id: "REV-1", product: "Aria Classic 22K Gold Band", vendor: "Dhammawat Jewellers", customer: "Ananya Sharma", rating: 5, comment: "Exact weight matched BIS HUID certificate and live 22K rate.", status: "Published" },
+    { id: "REV-2", product: "Solis 1.02ct Diamond Engagement Ring", vendor: "Aurelia Fine Diamonds", customer: "Kabir Mehta", rating: 5, comment: "Verified GIA laser inscription before accepting delivery.", status: "Published" },
+    { id: "REV-3", product: "Ceylon 3.25ct Yellow Sapphire Ring", vendor: "Zaveri Heritage Gold", customer: "Vikas Dubey", rating: 4, comment: "Beautiful unheated Pukhraj with IGI report, delivery took 4 days.", status: "Pending Moderation" },
+  ],
+  tickets: [
+    { id: "TKT-901", customer: "Aarohi Mishra", category: "Order & Delivery", subject: "Confirm insured delivery slot for SUB-DJ-8412B", priority: "High", status: "Open" },
+    { id: "TKT-902", customer: "Rohan Gupta", category: "BIS Hallmark / Certificate", subject: "Request PDF copy of GIA dossier for order VNS-1088", priority: "Medium", status: "In Progress" },
+    { id: "TKT-903", customer: "Pooja Agarwal", category: "Digital Gold SIP", subject: "Change monthly 24K Gold SIP date from 10th to 5th", priority: "Low", status: "Resolved" },
   ],
 };

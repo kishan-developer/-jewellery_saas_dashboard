@@ -37,7 +37,7 @@ export async function POST(request: Request) {
     const filename = `${baseName || "Banner"}_${Date.now()}${ext}`;
     const buffer = Buffer.from(await file.arrayBuffer());
 
-    const frontendDir = path.resolve(process.cwd(), "..", "FrontEnd", "public", "Banners");
+    const frontendDir = path.resolve(process.cwd(), "..", "Jewellery_FrontEnd", "public", "Banners");
     const dashboardDir = path.join(process.cwd(), "public", "Banners");
 
     await Promise.all([mkdir(frontendDir, { recursive: true }), mkdir(dashboardDir, { recursive: true })]);

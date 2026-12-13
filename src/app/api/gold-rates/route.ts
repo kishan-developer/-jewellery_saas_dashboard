@@ -3,7 +3,7 @@ import path from "node:path";
 import { NextResponse } from "next/server";
 import type { GoldRatesConfig } from "@store/lib/goldPricing";
 
-const RATES_FILE = path.resolve(process.cwd(), "..", "FrontEnd", "src", "data", "gold-rates.json");
+const RATES_FILE = path.resolve(process.cwd(), "..", "Jewellery_FrontEnd", "src", "data", "gold-rates.json");
 
 export async function GET() {
   try {
@@ -58,19 +58,27 @@ export async function PUT(request: Request) {
       hour12: true,
     }).format(now);
 
+    const gold22kPer10g = Math.round(gold24kPer10g * (22 / 24));
     const nextConfig: GoldRatesConfig = {
       city: existing?.city ?? "Lucknow",
       gold24kPer10g,
+      gold22kPer10g,
       gold18kPer10g,
       gold14kPer10g,
+      silver999Per10g: existing?.silver999Per10g ?? 1020,
+      silver925Per10g: existing?.silver925Per10g ?? 945,
+      platinum950Per10g: existing?.platinum950Per10g ?? 34800,
       updatedBy,
       updatedAt: now.toISOString(),
       history: [
         {
           date: formattedDate,
           gold24kPer10g,
+          gold22kPer10g,
           gold18kPer10g,
           gold14kPer10g,
+          silver999Per10g: existing?.silver999Per10g ?? 1020,
+          platinum950Per10g: existing?.platinum950Per10g ?? 34800,
           updatedBy,
         },
         ...(existing?.history ?? []),

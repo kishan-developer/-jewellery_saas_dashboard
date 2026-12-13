@@ -13,7 +13,7 @@ import {
 } from "@/lib/dashboardData";
 import { formatDate } from "@/lib/format";
 
-type UserPreset = "all" | "managers";
+type UserPreset = "all" | "managers" | "sellers";
 
 const presetConfig: Record<
   UserPreset,
@@ -21,15 +21,21 @@ const presetConfig: Record<
 > = {
   all: {
     title: "All Users",
-    subtitle: "Manage admin, branch manager, and customer accounts",
+    subtitle: "Manage Super Admin, Partner Seller, Operations Manager, and Customer accounts",
     defaultRole: "manager",
     filter: () => true,
   },
   managers: {
     title: "Managers",
-    subtitle: "Branch and operations managers across Lucknow showrooms",
+    subtitle: "Branch and marketplace operations managers",
     defaultRole: "manager",
     filter: (u) => u.role === "manager",
+  },
+  sellers: {
+    title: "Seller Accounts",
+    subtitle: "Verified partner jeweller portal accounts across India",
+    defaultRole: "seller",
+    filter: (u) => u.role === "seller",
   },
 };
 
@@ -57,7 +63,8 @@ export function UserManagementView({ preset = "all" }: { preset?: UserPreset }) 
               const roleObj = (u.role as Record<string, unknown> | null) ?? {};
               const branchObj = (u.branch as Record<string, unknown> | null) ?? {};
               const roleName = String(roleObj.name ?? "customer");
-              const mappedRole: UserRoleKey = roleName === "admin" || roleName === "manager" ? roleName : "customer";
+              const mappedRole: UserRoleKey =
+                roleName === "admin" || roleName === "seller" || roleName === "manager" ? roleName : "customer";
               return {
                 id: String(u._id ?? ""),
                 name: String(u.name ?? ""),

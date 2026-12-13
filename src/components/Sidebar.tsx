@@ -4,8 +4,8 @@ import Image from "next/image";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
-import { authApi, useAuthSession } from "@/lib/apiClient";
-import { icons } from "@/lib/navigation";
+import { authApi, setAuthSession, useAuthSession } from "@/lib/apiClient";
+import { getRoleHomePath, icons, roles } from "@/lib/navigation";
 import { setSidebarCollapsed, useRole, useSidebarCollapsed } from "@/lib/session";
 import { site } from "@store/lib/site";
 import logo from "../../public/Dhammawat_jewellers_logo.jpeg";
@@ -152,6 +152,38 @@ export function Sidebar() {
           </div>
         </div>
 
+        {auth?.accessToken?.startsWith("demo-role-") && (
+          <div className={`mt-2 ${isDrawer ? "" : hideWhenCollapsed}`}>
+            <p className="mb-1 text-[10px] font-semibold tracking-wider text-white/45 uppercase">Switch Role</p>
+            <div className="grid grid-cols-2 gap-1">
+              {roles.map((r) => (
+                <button
+                  key={r.id}
+                  type="button"
+                  onClick={() => {
+                    setAuthSession({
+                      accessToken: `demo-role-${r.id}`,
+                      user: {
+                        _id: `demo-${r.id}`,
+                        name: r.id === "admin" ? "Kishan Dhammawat" : "Rajesh Verma",
+                        email: `${r.id}@dhammawatjewellers.in`,
+                        role: { _id: `r-${r.id}`, name: r.id, label: r.label },
+                      },
+                    });
+                    setDrawerOpen(false);
+                    router.push(getRoleHomePath(r.id));
+                  }}
+                  className={`rounded-lg px-2 py-1 text-[10px] font-semibold transition-colors ${
+                    role.id === r.id ? "bg-primary text-white" : "bg-white/5 text-white/70 hover:bg-white/10"
+                  }`}
+                >
+                  {r.id === "admin" ? "Admin" : "Manager"}
+                </button>
+              ))}
+            </div>
+          </div>
+        )}
+
         <button
           type="button"
           disabled={signingOut}
@@ -246,9 +278,9 @@ export function Sidebar() {
         <div className="flex min-h-0 flex-1 flex-col pt-2">{renderNavContent(true)}</div>
       </aside>
 
-      {/* Desktop Sticky Sidebar (>= 1024px) */}
+      {/* Desktop Fixed Sidebar (>= 1024px) */}
       <aside
-        className={`hidden bg-obsidian text-white/65 transition-[width] lg:sticky lg:top-0 lg:flex lg:h-screen lg:shrink-0 lg:flex-col ${
+        className={`hidden bg-obsidian text-white/65 transition-[width] lg:fixed lg:inset-y-0 lg:left-0 lg:z-30 lg:flex lg:h-screen lg:flex-col ${
           collapsed ? "lg:w-[76px]" : "lg:w-64"
         }`}
       >

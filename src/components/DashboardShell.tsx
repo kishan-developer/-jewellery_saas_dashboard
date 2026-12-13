@@ -5,13 +5,14 @@ import { usePathname, useRouter } from "next/navigation";
 import { type ReactNode, useEffect, useState } from "react";
 import { Sidebar } from "@/components/Sidebar";
 import { authApi, getAuthSession, setAuthSession, useAuthSession } from "@/lib/apiClient";
-import { getRoleConfig, getRoleHomePath, isPathAllowedForRole } from "@/lib/navigation";
-import { getAuthRoleName } from "@/lib/session";
+import { getRoleConfig, getRoleHomePath, isDashboardRoleAllowed, isPathAllowedForRole } from "@/lib/navigation";
+import { getAuthRoleName, useSidebarCollapsed } from "@/lib/session";
 
 export function DashboardShell({ children }: { children: ReactNode }) {
   const pathname = usePathname();
   const router = useRouter();
   const auth = useAuthSession();
+  const collapsed = useSidebarCollapsed();
   const [verified, setVerified] = useState(false);
 
   const isLoginRoute = pathname === "/login";
@@ -21,6 +22,12 @@ export function DashboardShell({ children }: { children: ReactNode }) {
     let active = true;
     const current = getAuthSession();
     if (!current?.accessToken) {
+      setVerified(true);
+      return;
+    }
+
+    // Allow local role-preview demo sessions without requiring live Express auth verification
+    if (current.accessToken.startsWith("demo-role-")) {
       setVerified(true);
       return;
     }
@@ -83,12 +90,45 @@ export function DashboardShell({ children }: { children: ReactNode }) {
     );
   }
 
+  const roleAllowedInPortal = isDashboardRoleAllowed(roleName);
+
+  if (!roleAllowedInPortal) {
+    return (
+      <main className="flex min-h-screen w-full items-center justify-center bg-canvas px-4">
+        <div className="max-w-md rounded-2xl border border-line bg-white p-8 text-center shadow-sm">
+          <p className="text-xs font-semibold tracking-widest text-primary-dark uppercase">Admin &amp; Operations Portal Only</p>
+          <h1 className="mt-2 text-xl font-semibold text-ink">Access Restricted for This Role</h1>
+          <p className="mt-2 text-sm text-muted">
+            This dashboard is restricted to <strong className="text-ink">Super Admin</strong> and{" "}
+            <strong className="text-ink">Operations Manager</strong> accounts. Customers use{" "}
+            <strong className="text-ink">/account</strong> and Partner Jewellers use{" "}
+            <strong className="text-ink">/sellers</strong> on the storefront website.
+          </p>
+          <button
+            type="button"
+            onClick={async () => {
+              await authApi.logout();
+              router.replace("/login");
+            }}
+            className="mt-6 inline-flex h-10 items-center justify-center bg-primary px-5 text-xs font-semibold text-white hover:bg-primary-dark"
+          >
+            Sign Out &amp; Switch Account
+          </button>
+        </div>
+      </main>
+    );
+  }
+
   const allowed = isPathAllowedForRole(roleName, pathname);
 
   return (
     <>
       <Sidebar />
-      <main className="min-w-0 flex-1 overflow-x-hidden px-3 py-4 sm:px-5 sm:py-6 lg:p-8">
+      <main
+        className={`min-w-0 flex-1 overflow-x-hidden px-3 py-4 transition-[margin] sm:px-5 sm:py-6 lg:p-8 ${
+          collapsed ? "lg:ml-[76px]" : "lg:ml-64"
+        }`}
+      >
         {allowed ? (
           children
         ) : (

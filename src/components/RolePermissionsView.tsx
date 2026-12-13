@@ -12,6 +12,20 @@ import {
 
 const permissionGroups = [
   { group: "Users & Roles", items: backendPermissions.filter((p) => p.startsWith("users.") || p.startsWith("roles.")) },
+  {
+    group: "Multi-Vendor Sellers & Settlements",
+    items: backendPermissions.filter((p) => p.startsWith("sellers.") || p.startsWith("settlements.")),
+  },
+  {
+    group: "Digital Bullion, Offers & Concierge",
+    items: backendPermissions.filter(
+      (p) =>
+        p.startsWith("digital-gold.") ||
+        p.startsWith("offers.") ||
+        p.startsWith("appointments.") ||
+        p.startsWith("guides."),
+    ),
+  },
   { group: "Branches & Warehouses", items: backendPermissions.filter((p) => p.startsWith("branches.") || p.startsWith("warehouses.")) },
   { group: "Catalogue & Rates", items: backendPermissions.filter((p) => p.startsWith("categories.") || p.startsWith("products.") || p.startsWith("metal-rates.")) },
   { group: "Inventory & Audit", items: backendPermissions.filter((p) => p.startsWith("inventory.") || p.startsWith("audit.")) },
@@ -102,7 +116,7 @@ export function RolePermissionsView() {
       />
 
       <div className="grid gap-4 sm:grid-cols-3">
-        <StatCard label="Defined Roles" value={`${roles.length}`} hint="Admin, Manager & Customer" />
+        <StatCard label="Defined Roles" value={`${roles.length}`} hint="Admin & Operations Manager" />
         <StatCard label="Permission Keys" value={`${backendPermissions.length}`} hint="enforced by API middleware" />
         <StatCard label="Assigned Accounts" value={`${initialUsers.length}`} hint="mapped across branches" />
       </div>

@@ -43,9 +43,20 @@ const STORAGE_KEY = "dj-dashboard-products-v2";
 
 const categoryDefaults: Record<CategorySlug, { collection: string; occasion: string; size: string }> = {
   rings: { collection: "Swarna", occasion: "Daily Wear", size: "Indian Size 14 (Adjustable)" },
-  necklaces: { collection: "Swarna", occasion: "Wedding & Bridal", size: "Length 42–45 cm" },
   earrings: { collection: "Noor", occasion: "Festive", size: "Standard Drop / Stud" },
+  necklaces: { collection: "Swarna", occasion: "Wedding & Bridal", size: "Length 42–45 cm" },
+  pendants: { collection: "Everyday Gold", occasion: "Gifting", size: "18 in Chain / Pendant" },
+  bangles: { collection: "Bridal Heritage", occasion: "Wedding & Bridal", size: "Indian Size 2-4 / 2-6" },
   bracelets: { collection: "Swarna", occasion: "Gifting", size: "Inner Diameter 58 mm / 17.5 cm" },
+  chains: { collection: "Everyday Gold", occasion: "Daily Wear", size: "20–22 in" },
+  mangalsutra: { collection: "Bridal Heritage", occasion: "Wedding & Bridal", size: "16–18 in" },
+  "nose-pins": { collection: "Noor", occasion: "Daily Wear", size: "Standard Screw" },
+  anklets: { collection: "Festive Edition", occasion: "Festive", size: "10.0 in (Pair)" },
+  "bridal-sets": { collection: "Bridal Heritage", occasion: "Wedding & Bridal", size: "Adjustable Bridal Set" },
+  solitaires: { collection: "Swarna", occasion: "Wedding & Bridal", size: "GIA / IGI Certified" },
+  gemstones: { collection: "Festive Edition", occasion: "Festive", size: "IGI Lab Certified" },
+  coins: { collection: "Festive Edition", occasion: "Gifting", size: "Tamper-Proof Assay Card" },
+  artifacts: { collection: "Festive Edition", occasion: "Gifting", size: "Velvet Presentation Box" },
 };
 
 const purityFromMetal = (metal: string) => {
@@ -115,12 +126,33 @@ export const defaultManagedProducts: ManagedProduct[] = productSales.map(({ prod
 
 export const categoryOptions: { slug: CategorySlug; label: string }[] = [
   { slug: "rings", label: "Rings" },
-  { slug: "necklaces", label: "Necklaces" },
   { slug: "earrings", label: "Earrings" },
+  { slug: "necklaces", label: "Necklaces" },
+  { slug: "pendants", label: "Pendants" },
+  { slug: "bangles", label: "Bangles" },
   { slug: "bracelets", label: "Bracelets" },
+  { slug: "chains", label: "Chains" },
+  { slug: "mangalsutra", label: "Mangalsutra" },
+  { slug: "nose-pins", label: "Nose Pins" },
+  { slug: "anklets", label: "Anklets" },
+  { slug: "bridal-sets", label: "Bridal & Sets" },
+  { slug: "solitaires", label: "Solitaires" },
+  { slug: "gemstones", label: "Gemstones" },
+  { slug: "coins", label: "Coins & Bars" },
+  { slug: "artifacts", label: "Silver Artifacts" },
 ];
 
-export const metalPresets = ["22K Yellow Gold", "18K Rose Gold", "18K Yellow Gold", "24K Yellow Gold", "999 Fine Silver"];
+export const metalPresets = [
+  "22K Yellow Gold",
+  "18K Rose Gold",
+  "18K Yellow Gold",
+  "18K White Gold & Natural Diamond",
+  "24K Yellow Gold",
+  "999 Fine Silver",
+  "925 Sterling Silver",
+  "950 Pure Platinum",
+  "22K Yellow Gold & Natural Gemstone",
+];
 export const collectionOptions = ["Swarna", "Noor", "Bridal Heritage", "Everyday Gold", "Festive Edition"];
 export const occasionOptions = ["Daily Wear", "Wedding & Bridal", "Festive", "Gifting", "Office & Minimal"];
 

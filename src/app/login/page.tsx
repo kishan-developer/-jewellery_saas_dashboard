@@ -3,11 +3,26 @@
 import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
-import { authApi, useAuthSession } from "@/lib/apiClient";
-import { getRoleHomePath } from "@/lib/navigation";
+import { authApi, setAuthSession, useAuthSession } from "@/lib/apiClient";
+import { getRoleHomePath, isDashboardRoleAllowed } from "@/lib/navigation";
 import { getAuthRoleName } from "@/lib/session";
 import { site } from "@store/lib/site";
 import logo from "../../../public/Dhammawat_jewellers_logo.jpeg";
+
+const demoRoleAccounts = [
+  {
+    id: "admin",
+    label: "Super Admin",
+    desc: "Full multi-vendor control, KYC, bullion & finance",
+    user: { _id: "demo-admin", name: "Kishan Dhammawat", email: "admin@dhammawatjewellers.in", role: { _id: "r-admin", name: "admin", label: "Super Admin" } },
+  },
+  {
+    id: "manager",
+    label: "Operations Manager",
+    desc: "Branches, Seller KYC queue, appointments & stock",
+    user: { _id: "demo-manager", name: "Rajesh Verma", email: "rajesh.verma@dhammawatjewellers.in", role: { _id: "r-manager", name: "manager", label: "Operations Manager" } },
+  },
+];
 
 function EyeToggle({ visible, onToggle }: { visible: boolean; onToggle: () => void }) {
   return (
@@ -73,7 +88,13 @@ export default function LoginPage() {
     setSuccess(null);
     try {
       const res = await authApi.login(email.trim(), password);
-      const target = getRoleHomePath(getAuthRoleName(res.user.role));
+      const roleName = getAuthRoleName(res.user.role);
+      if (!isDashboardRoleAllowed(roleName)) {
+        await authApi.logout();
+        setError("Only Admin and Operations Manager accounts can access this dashboard. Customers and Sellers use the storefront portals.");
+        return;
+      }
+      const target = getRoleHomePath(roleName);
       router.replace(target);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Invalid email or password. Please try again.");
@@ -307,8 +328,30 @@ export default function LoginPage() {
           </form>
         )}
 
-        <p className="mt-6 text-center text-[11px] text-muted">
-          Protected by JWT authentication &amp; role-based access control.
+        <div className="mt-6 border-t border-line pt-5">
+          <p className="text-center text-[11px] font-semibold tracking-[0.2em] text-primary-dark uppercase">
+            Quick Role-Wise Dashboard Preview
+          </p>
+          <div className="mt-3 grid grid-cols-2 gap-2">
+            {demoRoleAccounts.map((acc) => (
+              <button
+                key={acc.id}
+                type="button"
+                onClick={() => {
+                  setAuthSession({ accessToken: `demo-role-${acc.id}`, user: acc.user });
+                  router.replace(getRoleHomePath(acc.id));
+                }}
+                className="rounded-xl border border-line bg-canvas/70 p-2.5 text-left transition-colors hover:border-primary hover:bg-tint"
+              >
+                <p className="text-xs font-semibold text-ink">{acc.label}</p>
+                <p className="mt-0.5 line-clamp-2 text-[10px] leading-4 text-muted">{acc.desc}</p>
+              </button>
+            ))}
+          </div>
+        </div>
+
+        <p className="mt-5 text-center text-[11px] text-muted">
+          Protected by JWT authentication &amp; Admin / Manager RBAC.
         </p>
       </div>
     </div>

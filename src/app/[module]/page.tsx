@@ -2,14 +2,16 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { type ReactNode, Suspense } from "react";
 import {
-  CustomerCatalogueView,
-  CustomerDashboardView,
-  CustomerOrdersView,
-  CustomerProfileView,
-  CustomJewelleryView,
-  GoldSavingSchemeView,
-  SupportComplaintsView,
-} from "@/components/CustomerModules";
+  BuyingGuidesAdminView,
+  CommissionSettlementsView,
+  CustomDesignBriefsView,
+  DigitalBullionVaultView,
+  OffersCouponsView,
+  PartnerJewellersView,
+  ReviewsSupportView,
+  SellerKycQueueView,
+  StoreAppointmentsView,
+} from "@/components/MarketplaceModules";
 import {
   BankAccountsView,
   BranchManagementView,
@@ -69,8 +71,20 @@ const moduleRenderers: Record<string, () => ReactNode> = {
 
   // User & Role Management
   "all-users": () => <UserManagementView preset="all" />,
+  "seller-accounts": () => <UserManagementView preset="sellers" />,
   managers: () => <UserManagementView preset="managers" />,
   "role-and-permissions": () => <RolePermissionsView />,
+
+  // Multi-Vendor Marketplace (Admin & Manager)
+  "partner-jewellers": () => <PartnerJewellersView />,
+  "seller-kyc-applications": () => <SellerKycQueueView />,
+  "commission-and-settlements": () => <CommissionSettlementsView />,
+  "digital-gold-vault": () => <DigitalBullionVaultView />,
+  "offers-and-coupons": () => <OffersCouponsView />,
+  "buying-guides": () => <BuyingGuidesAdminView />,
+  "store-appointments": () => <StoreAppointmentsView />,
+  "custom-design-briefs": () => <CustomDesignBriefsView />,
+  "reviews-and-support": () => <ReviewsSupportView />,
 
   // Jewellery Management
   categories: () => <CategoriesView />,
@@ -125,27 +139,6 @@ const moduleRenderers: Record<string, () => ReactNode> = {
   "tax-settings": () => <SettingsFormView kind="tax" />,
   "notification-settings": () => <SettingsFormView kind="notification" />,
   "backup-and-security": () => <SettingsFormView kind="backup" />,
-
-  // Customer Portal
-  "my-dashboard": () => <CustomerDashboardView />,
-  "my-profile": () => <CustomerProfileView mode="profile" />,
-  "address-book": () => <CustomerProfileView mode="address" />,
-  wishlist: () => <CustomerCatalogueView mode="wishlist" />,
-  "browse-jewellery": () => <CustomerCatalogueView mode="browse" />,
-  "gold-jewellery": () => <CustomerCatalogueView mode="gold" />,
-  "new-collections": () => <CustomerCatalogueView mode="new" />,
-  "custom-jewellery-requests": () => <CustomJewelleryView />,
-  "my-orders": () => <CustomerOrdersView mode="orders" />,
-  "order-tracking": () => <CustomerOrdersView mode="tracking" />,
-  "order-history": () => <CustomerOrdersView mode="history" />,
-  "my-invoices": () => <CustomerOrdersView mode="invoices" />,
-  "returns-and-exchanges": () => <CustomerOrdersView mode="returns" />,
-  "payment-history": () => <CustomerOrdersView mode="payments" />,
-  "gold-saving-scheme": () => <GoldSavingSchemeView mode="overview" />,
-  "monthly-installments": () => <GoldSavingSchemeView mode="installments" />,
-  "payment-schedule": () => <GoldSavingSchemeView mode="schedule" />,
-  "scheme-history": () => <GoldSavingSchemeView mode="history" />,
-  "support-and-complaints": () => <SupportComplaintsView />,
 };
 
 export function generateStaticParams() {

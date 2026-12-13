@@ -14,6 +14,8 @@ export const icons = {
   coins:
     "M12 8c3.900 0 7-1.100 7-2.500S15.900 3 12 3 5 4.100 5 5.500 8.100 8 12 8Zm-7-2.500v6C5 12.900 8.100 14 12 14s7-1.100 7-2.500v-6m-14 6v6c0 1.400 3.100 2.500 7 2.500s7-1.100 7-2.500v-6",
   bell: "M6 16v-5a6 6 0 0 1 12 0v5l1.500 2h-15L6 16Zm4 4.500h4",
+  store: "M3 9 5 4h14l2 5M4 9h16v11H4V9Zm5 11v-6h6v6",
+  tag: "M20.6 13.4 13.4 20.6a2 2 0 0 1-2.8 0L3 13V4h9l8.6 8.6a2 2 0 0 1 0 2.8ZM7.5 8.5h.01",
 };
 
 export type NavItem = { label: string; href: string; badge?: number };
@@ -65,12 +67,28 @@ const finance = [
 export const roles: Role[] = [
   {
     id: "admin",
-    label: "Admin",
-    access: "Full access",
+    label: "Super Admin",
+    access: "Full marketplace control",
     groups: [
       group("Overview", "grid", [dashboard, "Business Analytics", notifications, "Activity Logs"]),
+      group("Multi-Vendor Sellers", "store", [
+        "Partner Jewellers",
+        link("Seller KYC Applications", "/seller-kyc-applications", 2),
+        "Commission & Settlements",
+      ]),
+      group("Digital Bullion & Growth", "coins", [
+        "Digital Gold Vault",
+        "Offers & Coupons",
+        "Buying Guides",
+      ]),
+      group("Customer Concierge", "tag", [
+        link("Store Appointments", "/store-appointments", 3),
+        link("Custom Design Briefs", "/custom-design-briefs", 2),
+        "Reviews & Support",
+      ]),
       group("User & Role Management", "users", [
         "All Users",
+        "Seller Accounts",
         customers,
         "Managers",
         "Role & Permissions",
@@ -109,10 +127,17 @@ export const roles: Role[] = [
   },
   {
     id: "manager",
-    label: "Manager",
-    access: "Operational access",
+    label: "Operations Manager",
+    access: "Branch, KYC & fulfilment operations",
     groups: [
       group("Overview", "grid", [dashboard, "Daily Sales Overview", notifications]),
+      group("Marketplace Ops", "store", [
+        "Partner Jewellers",
+        link("Seller KYC Queue", "/seller-kyc-applications", 2),
+        "Store Appointments",
+        "Custom Design Briefs",
+        "Reviews & Support",
+      ]),
       group("Customers & Products", "gem", [
         link("Customer Management", "/customers"),
         link("Jewellery Products", "/products"),
@@ -128,30 +153,6 @@ export const roles: Role[] = [
       group("Reports", "chart", ["Expense Requests", "Daily Closing Report", "Sales Reports", "Stock Reports"]),
     ],
   },
-  {
-    id: "customer",
-    label: "Customer",
-    access: "Customer access",
-    groups: [
-      group("My Account", "user", ["My Dashboard", "My Profile", "Address Book", "Wishlist"]),
-      group("Shopping", "bag", [
-        "Browse Jewellery",
-        "Gold Jewellery",
-        "New Collections",
-        "Custom Jewellery Requests",
-      ]),
-      group("My Orders", "receipt", [
-        "My Orders",
-        "Order Tracking",
-        "Order History",
-        "My Invoices",
-        "Returns & Exchanges",
-        "Payment History",
-      ]),
-      group("Gold Savings", "coins", ["Gold Saving Scheme", "Monthly Installments", "Payment Schedule", "Scheme History"]),
-      group("Help", "bell", [notifications, "Support & Complaints"]),
-    ],
-  },
 ];
 
 const builtPages = ["/", "/products", "/orders", "/customers"];
@@ -164,21 +165,29 @@ export const plannedModules = [
     const usedBy = roles.flatMap((role) =>
       role.groups
         .filter((section) => section.items.some((item) => item.href === href))
-        .map((section) => ({ role: role.label, section: section.title, label: section.items.find((item) => item.href === href)!.label })),
+        .map((section) => ({
+          role: role.label,
+          section: section.title,
+          label: section.items.find((item) => item.href === href)!.label,
+        })),
     );
     return { slug: href.slice(1), label: usedBy[0].label, usedBy };
   });
 
+export function isDashboardRoleAllowed(roleName?: string | null): boolean {
+  const key = (roleName ?? "").trim().toLowerCase();
+  return key !== "" && key !== "customer" && key !== "seller" && key !== "vendor" && key !== "partner";
+}
+
 export function normalizeRoleId(roleName?: string | null): string {
   const key = (roleName ?? "").trim().toLowerCase();
-  if (key === "admin" || key === "manager" || key === "customer") return key;
-  // Non-customer custom staff roles default to manager navigation scope
-  return key ? "manager" : "customer";
+  if (key === "admin" || key === "superadmin" || key === "super_admin") return "admin";
+  return "manager";
 }
 
 export function getRoleConfig(roleName?: string | null): Role {
   const id = normalizeRoleId(roleName);
-  return roles.find((role) => role.id === id) ?? roles[roles.length - 1];
+  return roles.find((role) => role.id === id) ?? roles[0];
 }
 
 export function getRoleHomePath(roleName?: string | null): string {
